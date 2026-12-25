@@ -1,0 +1,209 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import Diagrams from '../components/Diagrams.astro';
+import EmergencyNotice from '../components/EmergencyNotice.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { getServiceBySlug, SERVICES } from '../data/services';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  diagram: 'pumping-inspection' | 'leach-field-flow' | 'riser-baffle' | 'soil-frost';
+  faqs: { question: string; answer: string }[];
+}
+
+const { slug, title, description, h1, intro, diagram, faqs } = Astro.props;
+const service = getServiceBySlug(slug);
+if (!service) {
+  throw new Error(`Unknown service slug: ${slug}`);
+}
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+const otherServices = SERVICES.filter((s) => s.slug !== slug);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: service.name, url: service.href },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={service.href}
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
+  serviceSchema={{
+    name: service.name,
+    description: service.shortDesc,
+    url: `https://southernindianaseptic.com${service.href}`,
+    areaServed: cities.map((c) => `${c.data.cityName}, IN`),
+  }}
+>
+  <section class="hero">
+    <div class="container hero-grid has-aside">
+      <div class="stack-md">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{service.name}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow">2027 Service Guide</p>
+        <h1>{h1}</h1>
+        <p>{intro}</p>
+        <div class="btn-row">
+          <a href="#quote-form" class="btn btn-amber">Request a Quote</a>
+          <a href="#service-details" class="btn btn-outline-light">See Scope Details</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h2>At a Glance</h2>
+        <ul>
+          {service.includes.slice(0, 4).map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip />
+
+  <section class="section">
+    <div class="container">
+      <EmergencyNotice compact={true} />
+    </div>
+  </section>
+
+  <section class="section" id="service-details" style="padding-top: 0;">
+    <div class="container stack-lg">
+      <div class="grid grid-2">
+        <article class="card stack-sm">
+          <h2>What {service.name} Includes</h2>
+          <ul>
+            {service.includes.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="card stack-sm">
+          <h2>Typical Steps &amp; County Permits</h2>
+          <ol>
+            {service.typicalSteps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+        </article>
+
+        <article class="card stack-sm">
+          <h2>Main Cost Drivers</h2>
+          <ul>
+            {service.costDrivers.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="card stack-sm">
+          <h2>What Affects Turnaround</h2>
+          <ul>
+            {service.turnaroundFactors.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card-muted stack-sm">
+          <h3>When repair may avoid replacement</h3>
+          <p>{service.repairVsReplace.mayRepair}</p>
+        </article>
+        <article class="card-muted stack-sm">
+          <h3>When full replacement is typically needed</h3>
+          <p>{service.repairVsReplace.mayNeedReplace}</p>
+        </article>
+      </div>
+
+      <article class="card stack-sm">
+        <h2>Questions to Ask the Contractor</h2>
+        <ul>
+          {service.questionsToAsk.map((q) => (
+            <li>{q}</li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container stack-md">
+      <div class="section-header">
+        <p class="eyebrow">System Reference</p>
+        <h2>How This Component Works</h2>
+      </div>
+      <div style="max-width: 44rem;">
+        <Diagrams variant={diagram} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Frequently Asked Questions</p>
+        <h2>{service.name} FAQs</h2>
+      </div>
+      <div class="faq-list">
+        {faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card-muted stack-sm">
+          <h3>Service Areas Covered</h3>
+          <p>Check county health department rules and soil conditions for your town:</p>
+          <div class="btn-row">
+            {cities.map((city) => (
+              <a href={`/cities/${city.data.slug}`} class="btn btn-outline-dark">
+                {city.data.cityName}, IN
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div class="card-muted stack-sm">
+          <h3>Related Services</h3>
+          <ul>
+            {otherServices.map((other) => (
+              <li><a href={other.href}>{other.name}</a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <QuoteForm
+    preselectedService={service.name}
+    heading={`Request a ${service.name} Quote`}
+    intro={`${service.name} is preselected below. Share your town and system details for an independent local contractor to review.`}
+  />
+</BaseLayout>

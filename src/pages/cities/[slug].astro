@@ -1,0 +1,237 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TrustStrip from '../../components/TrustStrip.astro';
+import PricingGuide from '../../components/PricingGuide.astro';
+import CostEstimator from '../../components/CostEstimator.astro';
+import QuoteForm from '../../components/QuoteForm.astro';
+import Diagrams from '../../components/Diagrams.astro';
+import EmergencyNotice from '../../components/EmergencyNotice.astro';
+import FieldPhoto from '../../components/FieldPhoto.astro';
+import { SERVICES } from '../../data/services';
+
+export async function getStaticPaths() {
+  const cities = await getCollection('cities');
+  return cities.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, allCities: cities },
+  }));
+}
+
+const { entry, allCities } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const nearbyCities = allCities.filter((c) => data.nearbyPublishedSlugs.includes(c.data.slug));
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: `${data.cityName}, ${data.state}`, url: `/cities/${data.slug}` },
+];
+---
+
+<BaseLayout
+  title={data.seoTitle}
+  description={data.metaDescription}
+  canonicalPath={`/cities/${data.slug}`}
+  breadcrumbs={breadcrumbs}
+  faqs={data.faqs}
+  serviceSchema={{
+    name: `Septic Services in ${data.cityName}, ${data.state}`,
+    description: data.metaDescription,
+    url: `https://southernindianaseptic.com/cities/${data.slug}`,
+    areaServed: [`${data.cityName}, ${data.state}`, `${data.countyName}, ${data.state}`],
+  }}
+>
+  <section class="hero">
+    <div class={`container hero-grid ${data.heroPhoto ? 'has-aside' : 'has-aside'}`}>
+      <div class="stack-md">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{data.cityName}, {data.state}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow">{data.countyName}, Indiana</p>
+        <h1>{data.h1}</h1>
+        <p>{data.intro}</p>
+        <div class="btn-row">
+          <a href="#quote-form" class="btn btn-amber">Request a Quote in {data.cityName}</a>
+          <a href="#local-rules" class="btn btn-outline-light">County Permit Notes</a>
+        </div>
+      </div>
+
+      <div>
+        {data.heroPhoto ? (
+          <FieldPhoto
+            filename={data.heroPhoto.filename}
+            alt={data.heroPhoto.alt}
+            width={data.heroPhoto.width}
+            height={data.heroPhoto.height}
+            eager={true}
+          />
+        ) : (
+          <div class="hero-card">
+            <h2>{data.cityName} Quick Facts</h2>
+            <ul>
+              <li><strong>County:</strong> {data.countyName}</li>
+              <li><strong>Health dept:</strong> {data.healthDepartment.name}</li>
+              <li><strong>Frost depth ref:</strong> {data.frostDepthInches} in. ({data.frostCodeRef})</li>
+              <li><strong>Sewer utility:</strong> {data.sewerCoverage.utilityName}</li>
+              <li><strong>Highway access:</strong> {data.roadAccess}</li>
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip />
+
+  <section class="section">
+    <div class="container">
+      <EmergencyNotice compact={true} />
+    </div>
+  </section>
+
+  <section class="section" id="local-rules" style="padding-top: 0;">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Local County Context</p>
+        <h2>Permits, Sewer Coverage &amp; Soil Notes for {data.cityName}</h2>
+        <p>{data.roadAccess}</p>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card stack-sm">
+          <h3>County Health Department &amp; Permits</h3>
+          <p>
+            <strong>{data.healthDepartment.name}</strong><br />
+            {data.healthDepartment.division}
+          </p>
+          <p>{data.healthDepartment.permitSummary}</p>
+          <p><strong>Installer registration:</strong> {data.healthDepartment.installerRegistration}</p>
+          <p class="meta-note">
+            Phone: {data.healthDepartment.phone}<br />
+            Hours: {data.healthDepartment.hours}
+          </p>
+          <p>
+            <a href={data.healthDepartment.url} target="_blank" rel="noopener noreferrer">
+              Visit official county health department
+            </a>
+          </p>
+        </article>
+
+        <article class="card stack-sm">
+          <h3>Municipal Sewer vs. Septic</h3>
+          <p><strong>{data.sewerCoverage.utilityName}</strong></p>
+          <p>{data.sewerCoverage.summary}</p>
+          <p><strong>Typical septic areas:</strong> {data.sewerCoverage.septicAreas}</p>
+          <p class="meta-note">{data.sewerCoverage.note}</p>
+          <p>
+            <a href={data.sewerCoverage.utilityUrl} target="_blank" rel="noopener noreferrer">
+              Visit municipal utility website
+            </a>
+          </p>
+        </article>
+
+        <article class="card stack-sm">
+          <h3>Soils, Lots &amp; Groundwater</h3>
+          <p>{data.soilAndGroundwater.summary}</p>
+          <p>{data.soilAndGroundwater.lotNotes}</p>
+          <p class="meta-note">
+            Frost depth reference: {data.frostDepthInches} inches from finished grade to footing bottom ({data.frostCodeRef}).
+          </p>
+          <p>
+            Source:{' '}
+            <a href={data.soilAndGroundwater.sourceUrl} target="_blank" rel="noopener noreferrer">
+              {data.soilAndGroundwater.sourceLabel}
+            </a>
+          </p>
+        </article>
+      </div>
+
+      <div class="card-muted prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">Services in {data.cityName}</p>
+        <h2>Four Core Septic Services</h2>
+        <p>Select any service to review steps, cost drivers, and questions to ask before work begins.</p>
+      </div>
+      <div class="grid grid-2">
+        {SERVICES.map((service) => (
+          <article class="card stack-sm">
+            <h3><a href={service.href}>{service.name}</a></h3>
+            <p>{service.shortDesc}</p>
+            <a href={service.href} class="btn btn-outline-dark" style="justify-self: start;">
+              Learn About {service.name}
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">Visual Reference</p>
+        <h2>How {data.countyName} Soil &amp; Tank Conditions Fit Together</h2>
+      </div>
+      <div class="grid grid-2">
+        <Diagrams variant="soil-frost" frostDepthInches={data.frostDepthInches} countyName={data.countyName} />
+        <Diagrams variant="leach-field-flow" />
+      </div>
+    </div>
+  </section>
+
+  <PricingGuide compact={true} heading={`2027 Scope & Savings Guide for ${data.cityName}`} />
+
+  <CostEstimator />
+
+  <section class="section section-alt" id="city-faqs">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Local Questions</p>
+        <h2>{data.cityName} &amp; {data.countyName} Septic FAQs</h2>
+      </div>
+      <div class="faq-list">
+        {data.faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {nearbyCities.length > 0 && (
+        <div class="card-muted stack-sm">
+          <h3>Nearby Southern Indiana Service Areas</h3>
+          <p>Comparing counties or moving nearby? Review permit and soil notes for neighboring published cities:</p>
+          <div class="btn-row">
+            {nearbyCities.map((city) => (
+              <a href={`/cities/${city.data.slug}`} class="btn btn-outline-dark">
+                {city.data.cityName}, IN ({city.data.countyName})
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <QuoteForm
+    preselectedCity={data.slug}
+    heading={`Request a Septic Quote in ${data.cityName}, IN`}
+    intro={`Your city (${data.cityName}) is preselected below. Share your project details so an independent contractor serving ${data.countyName} can follow up.`}
+  />
+</BaseLayout>

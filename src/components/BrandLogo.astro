@@ -1,0 +1,75 @@
+---
+interface Props {
+  variant?: 'light' | 'dark';
+  size?: 'sm' | 'md';
+}
+
+const { variant = 'dark', size = 'md' } = Astro.props;
+const textColor = variant === 'dark' ? '#f8fafc' : '#0f172a';
+const subColor = variant === 'dark' ? '#cbd5e1' : '#475569';
+const iconSize = size === 'sm' ? 32 : 38;
+---
+
+<span class={`brand-logo brand-logo--${variant} brand-logo--${size}`} role="img" aria-label="Southern Indiana Septic">
+  <svg
+    width={iconSize}
+    height={iconSize}
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <rect width="48" height="48" rx="10" fill={variant === 'dark' ? '#1e293b' : '#0f172a'} />
+    <path d="M7 18H41" stroke="#d97706" stroke-width="3" stroke-linecap="round" />
+    <path
+      d="M7 25H18V33C18 36.3137 20.6863 39 24 39C27.3137 39 30 36.3137 30 33V25H41"
+      stroke="#f8fafc"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path d="M10 33H14M34 33H38" stroke="#d97706" stroke-width="2.75" stroke-linecap="round" />
+    <circle cx="24" cy="11.5" r="3" fill="#d97706" />
+  </svg>
+  <span class="brand-logo__text" aria-hidden="true">
+    <span class="brand-logo__name" style={`color: ${textColor};`}>Southern Indiana</span>
+    <span class="brand-logo__sub" style={`color: ${subColor};`}>Septic</span>
+  </span>
+</span>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    line-height: 1.05;
+    text-decoration: none;
+  }
+
+  .brand-logo__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-logo__name {
+    font-weight: 800;
+    font-size: 0.98rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .brand-logo__sub {
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .brand-logo--sm .brand-logo__name {
+    font-size: 0.9rem;
+  }
+
+  .brand-logo--sm .brand-logo__sub {
+    font-size: 0.68rem;
+  }
+</style>

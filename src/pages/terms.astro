@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DISCLOSURE_TEXT, siteConfig } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Terms of Use', url: '/terms' },
+];
+---
+
+<BaseLayout
+  title="Terms of Use | Southern Indiana Septic"
+  description="Terms governing use of Southern Indiana Septic, an independent referral and informational website."
+  canonicalPath="/terms"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="hero">
+    <div class="container stack-sm">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Terms of Use</li>
+        </ol>
+      </nav>
+      <h1>Terms of Use</h1>
+      <p>Last reviewed: {siteConfig.lastReviewed}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose stack-md">
+      <p class="disclosure-box">{DISCLOSURE_TEXT}</p>
+
+      <h2>Informational &amp; Referral Purpose Only</h2>
+      <p>
+        {siteConfig.brandName} is an independent referral website. It does not perform septic pumping, inspection, repair, excavation, engineering, soil testing, or installation work. Any agreement for service, scheduling, pricing, permits, or warranties is strictly between you and the independent contractor you choose to hire.
+      </p>
+
+      <h2>No Professional Advice or Guaranteed Pricing</h2>
+      <p>
+        Guides, diagrams, and the interactive scope tool on this site are general educational resources. They do not replace an on-site evaluation by a registered soil scientist, county health department specialist, or septic contractor. Verify current permit rules, fees, and utility boundaries directly with official local agencies before starting work.
+      </p>
+
+      <h2>Contractor Verification</h2>
+      <p>
+        Homeowners should independently confirm county registration, insurance, written scope, permit responsibility, and references before authorizing work on their property.
+      </p>
+
+      <h2>Draft Legal Notice</h2>
+      <p class="meta-note">
+        These terms are a plain-language operational draft and should be reviewed by legal counsel prior to live partner routing.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

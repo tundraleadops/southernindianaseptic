@@ -1,0 +1,573 @@
+---
+import { getCollection } from 'astro:content';
+import { SERVICE_NAMES } from '../data/services';
+import {
+  DISCLOSURE_TEXT,
+  FORM_REASSURANCE_TEXT,
+  getWeb3FormsKey,
+  isWeb3FormsActive,
+  siteConfig,
+} from '../config/site';
+
+interface Props {
+  preselectedCity?: string;
+  preselectedService?: string;
+  heading?: string;
+  intro?: string;
+}
+
+const {
+  preselectedCity = '',
+  preselectedService = '',
+  heading = 'Request a Septic Service Quote',
+  intro = 'Share a few details about your property and project. Your request goes to an independent local septic contractor serving your area.',
+} = Astro.props;
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+
+const web3Key = getWeb3FormsKey();
+const formActive = isWeb3FormsActive();
+const redirectUrl = `${siteConfig.siteUrl}/thank-you`;
+---
+
+<section class="section section-dark" id="quote-form">
+  <div class="container quote-layout">
+    <div class="quote-intro">
+      <p class="eyebrow">Online Request</p>
+      <h2>{heading}</h2>
+      <p>{intro}</p>
+      <ul class="quote-points">
+        <li>One form covers all four septic services.</li>
+        <li>No placeholder phone numbers or hidden sign-ups.</li>
+        <li>Final pricing is set only after an on-site evaluation.</li>
+      </ul>
+      <div class="quote-notice-box">
+        <strong>Note:</strong> {siteConfig.brandName} is an independent referral service and does not perform pumping, repair, or installation work directly.
+      </div>
+    </div>
+
+    <div class="quote-card">
+      {!formActive && (
+        <div class="form-inactive-notice" role="status">
+          <strong>Online requests are not active yet.</strong>
+          <span>
+            This site is in pre-launch setup and is not currently accepting form submissions. Please check back once live contractor routing is enabled.
+          </span>
+        </div>
+      )}
+
+      <form
+        class="lead-form"
+        action={formActive ? 'https://api.web3forms.com/submit' : undefined}
+        method={formActive ? 'POST' : undefined}
+        novalidate
+        data-quote-form
+        data-form-active={formActive ? 'true' : 'false'}
+      >
+        {formActive && (
+          <>
+            <input type="hidden" name="access_key" value={web3Key} />
+            <input type="hidden" name="subject" value={`New Quote Request - ${siteConfig.brandName}`} />
+            <input type="hidden" name="from_name" value={siteConfig.brandName} />
+            <input type="hidden" name="redirect" value={redirectUrl} />
+          </>
+        )}
+
+        <input type="hidden" name="page_url" value="" data-hidden-page-url />
+        <input type="hidden" name="utm_source" value="" data-hidden-utm="utm_source" />
+        <input type="hidden" name="utm_medium" value="" data-hidden-utm="utm_medium" />
+        <input type="hidden" name="utm_campaign" value="" data-hidden-utm="utm_campaign" />
+        <input type="hidden" name="utm_term" value="" data-hidden-utm="utm_term" />
+        <input type="hidden" name="utm_content" value="" data-hidden-utm="utm_content" />
+
+        <div class="botcheck-wrap" aria-hidden="true">
+          <label for="quote-botcheck">Leave this field empty</label>
+          <input id="quote-botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="quote-name">Full name <span class="req">*</span></label>
+            <input
+              id="quote-name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              required
+              disabled={!formActive}
+            />
+            <span class="field-error" data-error-for="quote-name"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="quote-phone">Phone number <span class="req">*</span></label>
+            <input
+              id="quote-phone"
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              required
+              disabled={!formActive}
+            />
+            <span class="field-error" data-error-for="quote-phone"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="quote-email">Email <span class="opt">(optional)</span></label>
+            <input
+              id="quote-email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              disabled={!formActive}
+            />
+            <span class="field-error" data-error-for="quote-email"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="quote-city">City / Area <span class="req">*</span></label>
+            <select id="quote-city" name="city" required disabled={!formActive}>
+              <option value="">Select a city</option>
+              {cities.map((city) => (
+                <option
+                  value={city.data.cityName}
+                  selected={
+                    preselectedCity.toLowerCase() === city.data.slug.toLowerCase() ||
+                    preselectedCity.toLowerCase() === city.data.cityName.toLowerCase()
+                  }
+                >
+                  {city.data.cityName}, IN ({city.data.countyName})
+                </option>
+              ))}
+              <option value="Other Southern Indiana Area">Other Southern Indiana area</option>
+            </select>
+            <span class="field-error" data-error-for="quote-city"></span>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="quote-service">Service needed <span class="req">*</span></label>
+            <select id="quote-service" name="service" required disabled={!formActive}>
+              <option value="">Select a service</option>
+              {SERVICE_NAMES.map((name) => (
+                <option value={name} selected={preselectedService === name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <span class="field-error" data-error-for="quote-service"></span>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="quote-notes">Project notes <span class="opt">(optional)</span></label>
+            <textarea
+              id="quote-notes"
+              name="notes"
+              rows="4"
+              placeholder="Example: older concrete tank, lid depth unknown, slow downstairs drains"
+              disabled={!formActive}
+            ></textarea>
+          </div>
+
+          <div class="form-field form-field--full">
+            <label class="consent-label" for="quote-consent">
+              <input
+                id="quote-consent"
+                name="consent"
+                type="checkbox"
+                required
+                disabled={!formActive}
+              />
+              <span>
+                I agree to be contacted about this septic service request and have read the{' '}
+                <a href="/privacy">Privacy Policy</a>. I understand {siteConfig.brandName} connects me with an independent contractor and does not perform the work.
+              </span>
+            </label>
+            <span class="field-error" data-error-for="quote-consent"></span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-amber submit-btn"
+          disabled={!formActive}
+          data-submit-btn
+        >
+          {formActive ? 'Send Quote Request' : 'Online Requests Not Active Yet'}
+        </button>
+
+        <div class="form-status" role="status" aria-live="polite" data-form-status></div>
+
+        <p class="form-reassurance">{FORM_REASSURANCE_TEXT}</p>
+        <p class="form-disclosure">{DISCLOSURE_TEXT}</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const setupQuoteForm = () => {
+    const form = document.querySelector<HTMLFormElement>('[data-quote-form]');
+    if (!form) return;
+
+    const isActive = form.dataset.formActive === 'true';
+    const statusEl = form.querySelector<HTMLElement>('[data-form-status]');
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-btn]');
+    const pageUrlInput = form.querySelector<HTMLInputElement>('[data-hidden-page-url]');
+
+    if (pageUrlInput) {
+      pageUrlInput.value = window.location.href;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    form.querySelectorAll<HTMLInputElement>('[data-hidden-utm]').forEach((input) => {
+      const key = input.dataset.hiddenUtm;
+      if (!key) return;
+      const value = params.get(key);
+      if (value) input.value = value;
+    });
+
+    const setStatus = (message: string, kind: 'error' | 'success' | 'info' = 'info') => {
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.className = `form-status form-status--${kind}`;
+    };
+
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('.field-error').forEach((el) => {
+        el.textContent = '';
+      });
+      form.querySelectorAll('[aria-invalid="true"]').forEach((el) => {
+        el.removeAttribute('aria-invalid');
+      });
+    };
+
+    const showError = (fieldId: string, message: string) => {
+      const field = document.getElementById(fieldId);
+      const errEl = form.querySelector<HTMLElement>(`[data-error-for="${fieldId}"]`);
+      if (field) field.setAttribute('aria-invalid', 'true');
+      if (errEl) errEl.textContent = message;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      if (!isActive) {
+        event.preventDefault();
+        setStatus('Online requests are not active yet.', 'error');
+        return;
+      }
+
+      clearErrors();
+      const nameInput = document.getElementById('quote-name') as HTMLInputElement | null;
+      const phoneInput = document.getElementById('quote-phone') as HTMLInputElement | null;
+      const emailInput = document.getElementById('quote-email') as HTMLInputElement | null;
+      const citySelect = document.getElementById('quote-city') as HTMLSelectElement | null;
+      const serviceSelect = document.getElementById('quote-service') as HTMLSelectElement | null;
+      const consentInput = document.getElementById('quote-consent') as HTMLInputElement | null;
+
+      let firstInvalid: HTMLElement | null = null;
+      const mark = (el: HTMLElement | null, id: string, msg: string) => {
+        showError(id, msg);
+        if (!firstInvalid && el) firstInvalid = el;
+      };
+
+      if (!nameInput || nameInput.value.trim().length < 2) {
+        mark(nameInput, 'quote-name', 'Please enter your name.');
+      }
+
+      const phoneDigits = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+      if (!phoneInput || phoneDigits.length < 7) {
+        mark(phoneInput, 'quote-phone', 'Please enter a valid phone number.');
+      }
+
+      if (emailInput && emailInput.value.trim().length > 0 && !emailInput.validity.valid) {
+        mark(emailInput, 'quote-email', 'Please enter a valid email address or leave this blank.');
+      }
+
+      if (!citySelect || !citySelect.value) {
+        mark(citySelect, 'quote-city', 'Please choose a city or area.');
+      }
+
+      if (!serviceSelect || !serviceSelect.value) {
+        mark(serviceSelect, 'quote-service', 'Please select the service you need.');
+      }
+
+      if (!consentInput || !consentInput.checked) {
+        mark(consentInput, 'quote-consent', 'Please check the consent box to send your request.');
+      }
+
+      if (firstInvalid) {
+        event.preventDefault();
+        setStatus('Please check the highlighted fields above.', 'error');
+        (firstInvalid as HTMLElement).focus();
+        return;
+      }
+
+      const botcheck = form.querySelector<HTMLInputElement>('input[name="botcheck"]');
+      if (botcheck && botcheck.checked) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+      }
+      setStatus('Sending your request...', 'info');
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: formData,
+        });
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          if (typeof (window as unknown as Record<string, unknown>).sisTrack === 'function') {
+            (window as unknown as { sisTrack: (name: string, detail?: Record<string, string>) => void }).sisTrack(
+              'form_submit',
+              {
+                service: serviceSelect?.value || '',
+                city: citySelect?.value || '',
+              }
+            );
+          }
+          setStatus('Request received. Redirecting...', 'success');
+          window.location.href = '/thank-you';
+          return;
+        }
+
+        setStatus(
+          data.message || 'Could not send your request right now. Please try again later.',
+          'error'
+        );
+      } catch {
+        setStatus('Network error while sending your request. Please try again later.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Quote Request';
+        }
+      }
+    });
+  };
+
+  setupQuoteForm();
+</script>
+
+<style>
+  .quote-layout {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 920px) {
+    .quote-layout {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+  }
+
+  .quote-intro p {
+    color: #e2e8f0;
+  }
+
+  .quote-points {
+    color: #e2e8f0;
+    margin: 1rem 0 1.25rem;
+    padding-left: 1.2rem;
+  }
+
+  .quote-notice-box {
+    background: var(--slate);
+    border: 1px solid #475569;
+    border-left: 4px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+  }
+
+  .quote-card {
+    background: var(--surface);
+    color: var(--navy);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .quote-card a {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .form-inactive-notice {
+    display: grid;
+    gap: 0.25rem;
+    background: var(--amber-soft);
+    border: 1px solid #f59e0b;
+    border-left: 4px solid var(--amber-dark);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.15rem;
+    color: var(--navy);
+    font-size: 0.925rem;
+  }
+
+  .botcheck-wrap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-grid {
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  @media (min-width: 600px) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-field--full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .form-field {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .form-field label {
+    font-size: 0.925rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .req {
+    color: #b91c1c;
+  }
+
+  .opt {
+    font-weight: 400;
+    color: var(--slate-muted);
+    font-size: 0.85rem;
+  }
+
+  .form-field input[type='text'],
+  .form-field input[type='tel'],
+  .form-field input[type='email'],
+  .form-field select,
+  .form-field textarea {
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--navy);
+    background: var(--surface);
+    border: 1.5px solid var(--slate-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  .form-field textarea {
+    min-height: 6.5rem;
+    resize: vertical;
+  }
+
+  .form-field :disabled {
+    background: var(--surface-alt);
+    color: var(--slate-muted);
+    border-color: var(--border);
+    cursor: not-allowed;
+  }
+
+  .form-field [aria-invalid='true'] {
+    border-color: #b91c1c;
+    background: #fef2f2;
+  }
+
+  .consent-label {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-weight: 400 !important;
+    font-size: 0.875rem !important;
+    color: var(--slate-mid) !important;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+
+  .consent-label input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    margin-top: 0.1rem;
+    accent-color: var(--navy);
+  }
+
+  .field-error {
+    min-height: 1.15em;
+    font-size: 0.825rem;
+    font-weight: 600;
+    color: #991b1b;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.6rem;
+    font-size: 1.05rem;
+    padding: 0.8rem 1.25rem;
+  }
+
+  .submit-btn:disabled {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: var(--slate-muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .form-status {
+    min-height: 1.6rem;
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .form-status--error {
+    color: #991b1b;
+  }
+
+  .form-status--success {
+    color: var(--success-text);
+  }
+
+  .form-status--info {
+    color: var(--slate);
+  }
+
+  .form-reassurance {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--navy);
+    text-align: center;
+  }
+
+  .form-disclosure {
+    margin: 0.55rem 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border-light);
+    font-size: 0.82rem;
+    color: var(--slate-muted);
+    text-align: center;
+  }
+</style>

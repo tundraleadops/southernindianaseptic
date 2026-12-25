@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DISCLOSURE_TEXT, siteConfig } from '../config/site';
+---
+
+<BaseLayout
+  title="Request Received | Southern Indiana Septic"
+  description="Confirmation page for Southern Indiana Septic quote requests."
+  canonicalPath="/thank-you"
+  noindex={true}
+>
+  <section class="hero">
+    <div class="container stack-md" style="max-width: 44rem;">
+      <p class="eyebrow">Request Sent</p>
+      <h1>Thank You for Your Request</h1>
+      <p>
+        If online requests are active and your submission succeeded, your project details have been forwarded for review by an independent septic contractor serving your area.
+      </p>
+      <div class="btn-row">
+        <a href="/" class="btn btn-amber">Back to Home</a>
+        <a href="/about" class="btn btn-outline-light">How Referral Matching Works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose stack-md">
+      <h2>Helpful Steps Before an On-Site Evaluation</h2>
+      <ul>
+        <li>Keep county septic permits, older pump receipts, or site drawings handy if you have them.</li>
+        <li>Note where downspouts drain and whether wet spots appear only after heavy rain.</li>
+        <li>Do not open septic tank lids yourself due to gas and fall hazards.</li>
+        <li>If sewage is actively backing up inside the home, stop running water and keep people and pets clear of affected areas.</li>
+      </ul>
+      <p class="disclosure-box">{DISCLOSURE_TEXT}</p>
+      <p class="meta-note">&copy; 2027 {siteConfig.brandName}</p>
+    </div>
+  </section>
+</BaseLayout>

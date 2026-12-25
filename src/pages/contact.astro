@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import EmergencyNotice from '../components/EmergencyNotice.astro';
+import { getTelHref, hasTrackingPhone, siteConfig } from '../config/site';
+import { getCollection } from 'astro:content';
+
+const showPhone = hasTrackingPhone();
+const telHref = getTelHref();
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Contact', url: '/contact' },
+];
+---
+
+<BaseLayout
+  title="Contact | Southern Indiana Septic"
+  description="Send a septic service request for Columbus, Franklin, or Martinsville, IN, or review local county health department contacts."
+  canonicalPath="/contact"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="hero">
+    <div class="container stack-md">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Contact</li>
+        </ol>
+      </nav>
+      <p class="eyebrow">Request Service or Information</p>
+      <h1>Contact {siteConfig.brandName}</h1>
+      <p>
+        Use the online request form below to share your property city, service needed, and notes. We operate online only and do not maintain a public walk-in office.
+      </p>
+      {showPhone && (
+        <div>
+          <a href={telHref} class="btn btn-amber" data-track-call="contact_hero">
+            Call {siteConfig.trackingPhone}
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack-lg">
+      <EmergencyNotice />
+
+      <div>
+        <h2>County Health Department Contacts</h2>
+        <p>For permits, installer rosters, historical septic records, or public health complaints, contact your county directly:</p>
+        <div class="grid grid-3" style="margin-top: 1rem;">
+          {cities.map((city) => (
+            <article class="card stack-sm">
+              <h3>{city.data.healthDepartment.name}</h3>
+              <p class="meta-note">{city.data.countyName} ({city.data.cityName})</p>
+              <p>{city.data.healthDepartment.division}</p>
+              <p><strong>Phone:</strong> {city.data.healthDepartment.phone}</p>
+              <p class="meta-note">{city.data.healthDepartment.hours}</p>
+              <a href={city.data.healthDepartment.url} target="_blank" rel="noopener noreferrer">
+                Official county website
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <QuoteForm />
+</BaseLayout>

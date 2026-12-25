@@ -1,0 +1,424 @@
+---
+import { getCollection } from 'astro:content';
+import BrandLogo from './BrandLogo.astro';
+import { SERVICES } from '../data/services';
+import { getTelHref, hasTrackingPhone, siteConfig } from '../config/site';
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+const showPhone = hasTrackingPhone();
+const telHref = getTelHref();
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="header-brand" href="/">
+      <BrandLogo variant="dark" size="sm" />
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-trigger"
+          aria-expanded="false"
+          aria-controls="services-menu"
+          data-dropdown-trigger
+        >
+          Services
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div id="services-menu" class="dropdown-panel" hidden data-dropdown-panel>
+          {SERVICES.map((service) => (
+            <a href={service.href} class="dropdown-link">
+              {service.name}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="nav-dropdown" data-dropdown>
+        <button
+          type="button"
+          class="nav-trigger"
+          aria-expanded="false"
+          aria-controls="areas-menu"
+          data-dropdown-trigger
+        >
+          Service Areas
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div id="areas-menu" class="dropdown-panel" hidden data-dropdown-panel>
+          {cities.map((city) => (
+            <a href={`/cities/${city.data.slug}`} class="dropdown-link">
+              {city.data.cityName}, IN
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a href="/about" class="nav-link">About</a>
+      <a href="/contact" class="nav-link">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      {showPhone && (
+        <a href={telHref} class="btn btn-outline-light btn-sm" data-track-call="header">
+          Call {siteConfig.trackingPhone}
+        </a>
+      )}
+      <a href="#quote-form" class="btn btn-amber btn-sm desktop-cta">
+        Request a Quote
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Toggle navigation menu"
+        data-mobile-toggle
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-backdrop" hidden data-mobile-backdrop></div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden data-mobile-menu>
+    <nav aria-label="Mobile navigation" class="mobile-nav">
+      <div class="mobile-group">
+        <p class="mobile-group-label">Services</p>
+        {SERVICES.map((service) => (
+          <a href={service.href} class="mobile-link">
+            {service.name}
+          </a>
+        ))}
+      </div>
+
+      <div class="mobile-group">
+        <p class="mobile-group-label">Service Areas</p>
+        {cities.map((city) => (
+          <a href={`/cities/${city.data.slug}`} class="mobile-link">
+            {city.data.cityName} ({city.data.countyName})
+          </a>
+        ))}
+      </div>
+
+      <div class="mobile-group">
+        <p class="mobile-group-label">Site</p>
+        <a href="/" class="mobile-link">Home</a>
+        <a href="/about" class="mobile-link">About</a>
+        <a href="/contact" class="mobile-link">Contact</a>
+      </div>
+
+      <div class="mobile-actions">
+        <a href="#quote-form" class="btn btn-amber" style="width: 100%;">
+          Request a Quote
+        </a>
+        {showPhone && (
+          <a href={telHref} class="btn btn-outline-light" style="width: 100%;" data-track-call="mobile_menu">
+            Call {siteConfig.trackingPhone}
+          </a>
+        )}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const setupHeaderMenus = () => {
+    const dropdowns = Array.from(document.querySelectorAll<HTMLElement>('[data-dropdown]'));
+    const mobileToggle = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+    const mobileMenu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    const mobileBackdrop = document.querySelector<HTMLElement>('[data-mobile-backdrop]');
+
+    const closeDropdown = (dropdown: HTMLElement, restoreFocus = false) => {
+      const trigger = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const panel = dropdown.querySelector<HTMLElement>('[data-dropdown-panel]');
+      if (!trigger || !panel || panel.hidden) return;
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) trigger.focus();
+    };
+
+    const closeAllDropdowns = (except?: HTMLElement, restoreFocus = false) => {
+      dropdowns.forEach((dd) => {
+        if (dd !== except) closeDropdown(dd, restoreFocus);
+      });
+    };
+
+    const setMobileOpen = (open: boolean, restoreFocus = false) => {
+      if (!mobileToggle || !mobileMenu || !mobileBackdrop) return;
+      mobileMenu.hidden = !open;
+      mobileBackdrop.hidden = !open;
+      mobileToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open && restoreFocus) mobileToggle.focus();
+    };
+
+    dropdowns.forEach((dropdown) => {
+      const trigger = dropdown.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const panel = dropdown.querySelector<HTMLElement>('[data-dropdown-panel]');
+      if (!trigger || !panel) return;
+
+      trigger.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+        closeAllDropdowns(dropdown);
+        panel.hidden = isOpen;
+        trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      });
+
+      panel.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => closeDropdown(dropdown));
+      });
+    });
+
+    if (mobileToggle && mobileMenu && mobileBackdrop) {
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileToggle.getAttribute('aria-expanded') === 'true';
+        closeAllDropdowns();
+        setMobileOpen(!isOpen);
+      });
+
+      mobileBackdrop.addEventListener('click', () => setMobileOpen(false, true));
+
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMobileOpen(false));
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node;
+      dropdowns.forEach((dropdown) => {
+        if (!dropdown.contains(target)) {
+          closeDropdown(dropdown);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDropdown = dropdowns.find(
+        (dd) => dd.querySelector('[data-dropdown-trigger]')?.getAttribute('aria-expanded') === 'true'
+      );
+      if (openDropdown) {
+        closeDropdown(openDropdown, true);
+      }
+      if (mobileToggle?.getAttribute('aria-expanded') === 'true') {
+        setMobileOpen(false, true);
+      }
+    });
+  };
+
+  setupHeaderMenus();
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--navy);
+    color: var(--surface);
+    border-bottom: 1px solid #334155;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 68px;
+  }
+
+  .header-brand {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    flex-shrink: 0;
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link,
+  .nav-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: var(--tap-min);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    border: 0;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .nav-link:hover,
+  .nav-trigger:hover,
+  .nav-trigger[aria-expanded='true'] {
+    background: var(--slate);
+    color: var(--surface);
+  }
+
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    min-width: 15.5rem;
+    background: var(--slate);
+    border: 1px solid #475569;
+    border-radius: var(--radius-sm);
+    padding: 0.4rem;
+    box-shadow: var(--shadow-md);
+    z-index: 60;
+  }
+
+  .dropdown-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: 0.55rem 0.85rem;
+    border-radius: 0.35rem;
+    color: #f8fafc;
+    font-size: 0.925rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .dropdown-link:hover {
+    background: #334155;
+    color: #fbbf24;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-sm {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .desktop-cta {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
+    background: var(--slate);
+    color: var(--surface);
+    border: 1px solid #475569;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .mobile-backdrop {
+    position: fixed;
+    inset: 68px 0 0 0;
+    background: rgba(9, 16, 32, 0.72);
+    z-index: 45;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+    background: var(--slate);
+    border-bottom: 2px solid var(--amber);
+    padding: 1rem 1rem 1.5rem;
+    z-index: 55;
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-nav {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .mobile-group {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mobile-group-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fbbf24;
+    margin: 0 0 0.2rem;
+    padding-inline: 0.5rem;
+  }
+
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--radius-sm);
+    color: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-link:hover {
+    background: #334155;
+    color: #fde68a;
+  }
+
+  .mobile-actions {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #334155;
+  }
+
+  @media (min-width: 900px) {
+    .desktop-nav {
+      display: flex;
+    }
+
+    .desktop-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle,
+    .mobile-menu,
+    .mobile-backdrop {
+      display: none !important;
+    }
+  }
+</style>

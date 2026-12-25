@@ -1,0 +1,18 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside class={`emergency-strip ${compact ? 'emergency-strip--compact' : ''}`} aria-label="Sewage backup notice">
+  <strong>Sewage backup notice:</strong> Stop running water inside the home, avoid flushing or draining tubs and washers, and keep people and pets away from any standing sewage in the basement or yard. Do not open a septic tank lid yourself due to gas and fall hazards.
+</aside>
+
+<style>
+  .emergency-strip--compact {
+    font-size: 0.9rem;
+    padding: 0.75rem 0.9rem;
+  }
+</style>

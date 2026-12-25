@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import BrandLogo from './BrandLogo.astro';
+import { SERVICES } from '../data/services';
+import { DISCLOSURE_TEXT, getTelHref, hasTrackingPhone, siteConfig } from '../config/site';
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+const showPhone = hasTrackingPhone();
+const telHref = getTelHref();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <BrandLogo variant="dark" size="md" />
+      <p class="footer-summary">
+        Independent online referral service helping Southern Indiana homeowners request quotes for septic pumping, repair, and installation.
+      </p>
+      {showPhone && (
+        <p class="footer-phone">
+          <a href={telHref} data-track-call="footer">{siteConfig.trackingPhone}</a>
+        </p>
+      )}
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Services</h2>
+      <ul class="footer-list">
+        {SERVICES.map((service) => (
+          <li>
+            <a href={service.href}>{service.name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Service Areas</h2>
+      <ul class="footer-list">
+        {cities.map((city) => (
+          <li>
+            <a href={`/cities/${city.data.slug}`}>
+              {city.data.cityName}, IN ({city.data.countyName})
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="footer-heading">Information</h2>
+      <ul class="footer-list">
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/privacy">Privacy Policy</a></li>
+        <li><a href="/terms">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <p class="footer-disclosure">{DISCLOSURE_TEXT}</p>
+    <p class="footer-copy">
+      &copy; 2027 {siteConfig.brandName}. Content reviewed {siteConfig.lastReviewed}.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy);
+    color: #e2e8f0;
+    border-top: 3px solid var(--amber);
+    padding-top: 2.75rem;
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .site-footer {
+      padding-bottom: 2.5rem;
+    }
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 1fr 1fr 0.85fr;
+    }
+  }
+
+  .footer-summary {
+    margin-top: 0.9rem;
+    font-size: 0.925rem;
+    color: #cbd5e1;
+    max-width: 24rem;
+  }
+
+  .footer-phone a {
+    color: #fbbf24;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .footer-heading {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fbbf24;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .footer-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: #e2e8f0;
+    font-size: 0.925rem;
+    text-decoration: none;
+  }
+
+  .footer-list a:hover {
+    color: #fde68a;
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #334155;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .footer-disclosure {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #cbd5e1;
+  }
+
+  .footer-copy {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+</style>

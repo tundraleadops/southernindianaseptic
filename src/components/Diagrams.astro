@@ -1,0 +1,404 @@
+---
+type DiagramVariant =
+  | 'pumping-inspection'
+  | 'leach-field-flow'
+  | 'riser-baffle'
+  | 'soil-frost'
+  | 'all';
+
+interface Props {
+  variant?: DiagramVariant;
+  frostDepthInches?: number;
+  countyName?: string;
+}
+
+const { variant = 'all', frostDepthInches, countyName } = Astro.props;
+const showPumping = variant === 'all' || variant === 'pumping-inspection';
+const showLeach = variant === 'all' || variant === 'leach-field-flow';
+const showRiser = variant === 'all' || variant === 'riser-baffle';
+const showSoil = variant === 'all' || variant === 'soil-frost';
+---
+
+<div class={`diagrams-grid ${variant === 'all' ? 'diagrams-grid--all' : ''}`}>
+  {showPumping && (
+    <figure class="diagram-card">
+      <figcaption class="diagram-title">
+        <span class="diagram-kicker">Diagram 1</span>
+        Pumping &amp; Inspection Layers
+      </figcaption>
+      <div class="diagram-body layer-stack" role="img" aria-label="Tank layers showing floating scum, clear effluent zone, settled sludge, and pump-out access">
+        <div class="layer layer-lid">
+          <svg class="d-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v12M8 8l4-4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5 19h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <strong>Access Lid / Riser</strong>
+            <span>Check lid seal, riser collar, and gas-tight fit before opening.</span>
+          </div>
+        </div>
+        <div class="layer layer-scum">
+          <strong>Scum Layer (Top)</strong>
+          <span>Floating fats, oils, and grease held back by the outlet baffle.</span>
+        </div>
+        <div class="layer layer-effluent">
+          <strong>Liquid Effluent (Middle)</strong>
+          <span>Partially settled wastewater flowing out toward the D-box.</span>
+        </div>
+        <div class="layer layer-sludge">
+          <strong>Sludge Layer (Bottom)</strong>
+          <span>Heavy solids that build over time and must be pumped out.</span>
+        </div>
+      </div>
+      <p class="diagram-caption">
+        Inspection checks tank level, inlet and outlet baffles, and wall seams after pumping.
+      </p>
+    </figure>
+  )}
+
+  {showLeach && (
+    <figure class="diagram-card">
+      <figcaption class="diagram-title">
+        <span class="diagram-kicker">Diagram 2</span>
+        Leach Field Flow Path
+      </figcaption>
+      <div class="diagram-body flow-steps" role="img" aria-label="Flow from house sewer line to septic tank, distribution box, finger lines, and soil">
+        <div class="flow-node">
+          <span class="flow-step-num" aria-hidden="true">1</span>
+          <div>
+            <strong>House Drain Line</strong>
+            <span>Carries wastewater from indoor plumbing to the tank inlet.</span>
+          </div>
+        </div>
+        <div class="flow-node">
+          <span class="flow-step-num" aria-hidden="true">2</span>
+          <div>
+            <strong>Septic Tank</strong>
+            <span>Separates solids from liquid effluent before outflow.</span>
+          </div>
+        </div>
+        <div class="flow-node">
+          <span class="flow-step-num" aria-hidden="true">3</span>
+          <div>
+            <strong>D-Box (Distribution Box)</strong>
+            <span>Splits liquid evenly across gravity or chamber laterals.</span>
+          </div>
+        </div>
+        <div class="flow-node flow-node--accent">
+          <span class="flow-step-num" aria-hidden="true">4</span>
+          <div>
+            <strong>Finger Lines / Chambers</strong>
+            <span>Dispenses effluent into gravel or chambered trenches for soil treatment.</span>
+          </div>
+        </div>
+      </div>
+      <p class="diagram-caption">
+        A tipped D-box or crushed line can overload one trench even when the rest of the field is dry.
+      </p>
+    </figure>
+  )}
+
+  {showRiser && (
+    <figure class="diagram-card">
+      <figcaption class="diagram-title">
+        <span class="diagram-kicker">Diagram 3</span>
+        Riser &amp; Baffle Access
+      </figcaption>
+      <div class="diagram-body riser-layout" role="img" aria-label="Comparison of ground-level riser over tank inlet and outlet baffles">
+        <div class="riser-top">
+          <svg class="d-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="4" rx="1" stroke="currentColor" stroke-width="2" />
+            <path d="M8 14v5M16 14v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <strong>Secured Lid at Grade</strong>
+            <span>Watertight riser avoids repeated digging on older concrete tanks.</span>
+          </div>
+        </div>
+        <div class="riser-pipes">
+          <div class="pipe-card">
+            <span class="pipe-label">Inlet Baffle / Tee</span>
+            <p>Slows incoming flow so solids drop into the tank instead of stirring scum.</p>
+          </div>
+          <div class="pipe-card">
+            <span class="pipe-label">Outlet Baffle &amp; Filter</span>
+            <p>Keeps floating solids out of the D-box and leach field trenches.</p>
+          </div>
+        </div>
+      </div>
+      <p class="diagram-caption">
+        Broken or missing outlet baffles are a common reason solids escape into drain fields.
+      </p>
+    </figure>
+  )}
+
+  {showSoil && (
+    <figure class="diagram-card">
+      <figcaption class="diagram-title">
+        <span class="diagram-kicker">Diagram 4</span>
+        Soil &amp; Frost Conditions
+      </figcaption>
+      <div class="diagram-body soil-stack" role="img" aria-label="Soil horizons showing topsoil, frost line depth, permeable subsoil, and restrictive layer">
+        <div class="soil-band soil-band--surface">
+          <strong>Finished Grade &amp; Topsoil</strong>
+          <span>Keep downspouts and surface runoff pitched away from trenches.</span>
+        </div>
+        <div class="soil-band soil-band--frost">
+          <strong>
+            {frostDepthInches
+              ? `Frost Depth Reference: ${frostDepthInches} in.${countyName ? ` (${countyName})` : ''}`
+              : 'County Frost Depth (24 to 30 in.)'}
+          </strong>
+          <span>
+            Per Indiana Residential Code 675 IAC 14-4.4 Table R301.2(1) for footings; check county specs for shallow lines.
+          </span>
+        </div>
+        <div class="soil-band soil-band--subsoil">
+          <strong>Treatment Subsoil Zone</strong>
+          <span>Unsaturated soil filters effluent below the trench bottom.</span>
+        </div>
+        <div class="soil-band soil-band--limit">
+          <strong>Restrictive Layer / Water Table</strong>
+          <span>Dense clay, glacial till, bedrock, or fragipan limits downward drainage.</span>
+        </div>
+      </div>
+      <p class="diagram-caption">
+        A state-registered soil scientist confirms actual limiting layers and seasonal water table depth on site.
+      </p>
+    </figure>
+  )}
+</div>
+
+<style>
+  .diagrams-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .diagrams-grid--all {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .diagram-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .diagram-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .diagram-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber-dark);
+  }
+
+  .diagram-body {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .diagram-caption {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--slate-muted);
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .d-icon {
+    color: var(--amber-dark);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  /* Diagram 1: Layers */
+  .layer {
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+    display: grid;
+    gap: 0.15rem;
+    border: 1px solid var(--border);
+  }
+
+  .layer span {
+    color: var(--slate-mid);
+  }
+
+  .layer-lid {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    background: var(--amber-soft);
+    border-color: #f59e0b;
+  }
+
+  .layer-lid div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .layer-scum {
+    background: #fef3c7;
+    border-left: 4px solid #d97706;
+  }
+
+  .layer-effluent {
+    background: #e0f2fe;
+    border-left: 4px solid #0284c7;
+  }
+
+  .layer-sludge {
+    background: #e2e8f0;
+    border-left: 4px solid #334155;
+  }
+
+  /* Diagram 2: Flow steps */
+  .flow-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.65rem 0.8rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+  }
+
+  .flow-node div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .flow-node span {
+    color: var(--slate-mid);
+  }
+
+  .flow-node--accent {
+    background: var(--amber-soft);
+    border-color: #f59e0b;
+  }
+
+  .flow-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--navy);
+    color: #fbbf24;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Diagram 3: Riser & baffles */
+  .riser-top {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.7rem 0.8rem;
+    background: var(--amber-soft);
+    border: 1px solid #f59e0b;
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+  }
+
+  .riser-top div {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .riser-top span {
+    color: var(--slate-mid);
+  }
+
+  .riser-pipes {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 480px) {
+    .riser-pipes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .pipe-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--navy);
+    border-radius: 0.45rem;
+    padding: 0.7rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .pipe-card p {
+    margin: 0.25rem 0 0;
+    color: var(--slate-mid);
+  }
+
+  .pipe-label {
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  /* Diagram 4: Soil & frost */
+  .soil-band {
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+    display: grid;
+    gap: 0.15rem;
+    border: 1px solid var(--border);
+  }
+
+  .soil-band span {
+    color: var(--slate-mid);
+  }
+
+  .soil-band--surface {
+    background: #ecfdf5;
+    border-left: 4px solid #15803d;
+  }
+
+  .soil-band--frost {
+    background: #eff6ff;
+    border-left: 4px solid #1d4ed8;
+    border-style: dashed;
+  }
+
+  .soil-band--subsoil {
+    background: #fef3c7;
+    border-left: 4px solid #b45309;
+  }
+
+  .soil-band--limit {
+    background: #cbd5e1;
+    border-left: 4px solid #0f172a;
+    color: var(--navy);
+  }
+
+  .soil-band--limit span {
+    color: var(--slate);
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileStickyCta from '../components/MobileStickyCta.astro';
+import { getCanonicalUrl, siteConfig } from '../config/site';
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface ServiceSchemaInput {
+  name: string;
+  description: string;
+  url: string;
+  areaServed: string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  canonicalPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqItem[];
+  serviceSchema?: ServiceSchemaInput;
+}
+
+const {
+  title,
+  description,
+  noindex = false,
+  canonicalPath = Astro.url.pathname,
+  breadcrumbs = [],
+  faqs = [],
+  serviceSchema,
+} = Astro.props;
+
+const canonicalUrl = getCanonicalUrl(canonicalPath);
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: siteConfig.brandName,
+  url: `${siteConfig.siteUrl}/`,
+  description:
+    'Independent referral service connecting Southern Indiana homeowners with local septic service and installation contractors.',
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteConfig.brandName,
+  url: `${siteConfig.siteUrl}/`,
+};
+
+const schemas: Record<string, unknown>[] = [organizationSchema, websiteSchema];
+
+if (serviceSchema) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: serviceSchema.name,
+    description: serviceSchema.description,
+    url: serviceSchema.url,
+    provider: {
+      '@type': 'Organization',
+      name: siteConfig.brandName,
+      url: `${siteConfig.siteUrl}/`,
+    },
+    areaServed: serviceSchema.areaServed.map((area) => ({
+      '@type': 'AdministrativeArea',
+      name: area,
+    })),
+  });
+}
+
+if (breadcrumbs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: getCanonicalUrl(item.url),
+    })),
+  });
+}
+
+if (faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <meta name="robots" content="index, follow" />
+    )}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    {schemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <MobileStickyCta />
+
+    <script>
+      const trackEvent = (eventName: 'call_click' | 'form_submit', detail: Record<string, string> = {}) => {
+        const w = window as unknown as {
+          dataLayer?: Array<Record<string, unknown>>;
+          gtag?: (cmd: string, name: string, params: Record<string, string>) => void;
+        };
+        if (Array.isArray(w.dataLayer)) {
+          w.dataLayer.push({ event: eventName, ...detail });
+        }
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', eventName, detail);
+        }
+        document.dispatchEvent(new CustomEvent(`sis:${eventName}`, { detail }));
+      };
+
+      (window as unknown as { sisTrack: typeof trackEvent }).sisTrack = trackEvent;
+
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>('a[href^="tel:"]');
+        if (!link) return;
+        trackEvent('call_click', {
+          location: link.dataset.trackCall || 'unknown',
+          page_path: window.location.pathname,
+        });
+      });
+    </script>
+  </body>
+</html>

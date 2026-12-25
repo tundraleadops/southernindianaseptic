@@ -1,0 +1,50 @@
+---
+import { getTelHref, hasTrackingPhone } from '../config/site';
+
+const showPhone = hasTrackingPhone();
+const telHref = getTelHref();
+---
+
+<div class={`sticky-cta ${showPhone ? 'sticky-cta--split' : ''}`} role="region" aria-label="Quick actions">
+  <a href="#quote-form" class="btn btn-amber sticky-btn">Request a Quote</a>
+  {showPhone && (
+    <a href={telHref} class="btn btn-outline-light sticky-btn" data-track-call="mobile_sticky">
+      Call
+    </a>
+  )}
+</div>
+
+<style>
+  .sticky-cta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: var(--navy);
+    border-top: 2px solid var(--amber);
+    box-shadow: 0 -4px 16px rgba(9, 16, 32, 0.28);
+  }
+
+  .sticky-cta--split {
+    grid-template-columns: 1.35fr 0.65fr;
+  }
+
+  .sticky-btn {
+    width: 100%;
+    min-height: var(--tap-min);
+    font-size: 0.95rem;
+    padding: 0.55rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 768px) {
+    .sticky-cta {
+      display: none;
+    }
+  }
+</style>

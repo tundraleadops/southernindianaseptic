@@ -1,0 +1,268 @@
+---
+import { SERVICES } from '../data/services';
+
+interface Props {
+  compact?: boolean;
+  heading?: string;
+}
+
+const {
+  compact = false,
+  heading = '2027 Scope & Savings Guide',
+} = Astro.props;
+---
+
+<section class="section section-alt" id="scope-guide">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">2027 Planning Reference</p>
+      <h2>{heading}</h2>
+      <p>
+        Septic work in Southern Indiana depends heavily on tank access, soil conditions, and county permits. Review what each service covers, what moves scope up or down, and when a targeted repair may avoid a full system replacement.
+      </p>
+    </div>
+
+    {compact ? (
+      <div class="grid grid-2">
+        {SERVICES.map((service) => (
+          <article class="card stack-sm">
+            <h3>
+              <a href={service.href}>{service.name}</a>
+            </h3>
+            <p>{service.shortDesc}</p>
+            <p class="guide-subhead">Key cost drivers</p>
+            <ul class="compact-list">
+              {service.costDrivers.slice(0, 3).map((driver) => (
+                <li>{driver}</li>
+              ))}
+            </ul>
+            <p class="repair-note">
+              <strong>Repair vs. replace:</strong> {service.repairVsReplace.mayRepair}
+            </p>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="guide-full">
+        {SERVICES.map((service) => (
+          <article class="card guide-card">
+            <div class="guide-head">
+              <div>
+                <span class="badge">2027 Scope</span>
+                <h3>{service.name}</h3>
+                <p>{service.shortDesc}</p>
+              </div>
+              <a href={service.href} class="btn btn-outline-dark">
+                View {service.name}
+              </a>
+            </div>
+
+            <div class="guide-cols">
+              <div>
+                <h4>What it includes</h4>
+                <ul>
+                  {service.includes.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4>Typical steps and permits</h4>
+                <ol>
+                  {service.typicalSteps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              </div>
+
+              <div>
+                <h4>What affects turnaround</h4>
+                <ul>
+                  {service.turnaroundFactors.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4>Main cost drivers</h4>
+                <ul>
+                  {service.costDrivers.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="guide-bottom">
+              <div class="repair-grid">
+                <div class="repair-box">
+                  <h4>When repair may save replacement</h4>
+                  <p>{service.repairVsReplace.mayRepair}</p>
+                </div>
+                <div class="repair-box repair-box--replace">
+                  <h4>When replacement is typically needed</h4>
+                  <p>{service.repairVsReplace.mayNeedReplace}</p>
+                </div>
+              </div>
+
+              <div class="questions-box">
+                <h4>Questions to ask the contractor</h4>
+                <ul>
+                  {service.questionsToAsk.map((q) => (
+                    <li>{q}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+
+    <p class="disclaimer-box">
+      <strong>On-site evaluation required:</strong> This 2027 guide explains general scope and site factors only, not pricing or a guaranteed turnaround. Every septic property requires an on-site evaluation of tank capacity, riser access, soil percolation, water table depth, yard access, and county health department permit rules before a contractor can provide a final written quote.
+    </p>
+  </div>
+</section>
+
+<style>
+  .guide-full {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .guide-card {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .guide-head h3 {
+    margin-top: 0.5rem;
+  }
+
+  .guide-head p {
+    margin: 0;
+    color: var(--slate-mid);
+    max-width: 44rem;
+  }
+
+  .guide-cols {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .guide-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .guide-cols h4,
+  .questions-box h4,
+  .repair-box h4 {
+    font-size: 0.95rem;
+    color: var(--navy);
+    margin-bottom: 0.45rem;
+  }
+
+  .guide-cols ul,
+  .guide-cols ol,
+  .questions-box ul {
+    font-size: 0.925rem;
+    color: var(--slate-mid);
+    margin-bottom: 0;
+  }
+
+  .guide-bottom {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .repair-grid {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  @media (min-width: 768px) {
+    .repair-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .repair-box {
+    background: var(--success-bg);
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid var(--success-border);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .repair-box--replace {
+    background: var(--amber-soft);
+    border-color: #fde68a;
+    border-left-color: var(--amber);
+  }
+
+  .repair-box p {
+    margin: 0;
+    color: var(--slate);
+  }
+
+  .questions-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+  }
+
+  .guide-subhead {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate-muted);
+    margin: 0.5rem 0 0;
+  }
+
+  .compact-list {
+    font-size: 0.9rem;
+    color: var(--slate-mid);
+    margin-bottom: 0;
+  }
+
+  .repair-note {
+    font-size: 0.875rem;
+    color: var(--slate);
+    background: var(--surface-soft);
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--amber);
+    margin: 0.25rem 0 0;
+  }
+
+  .disclaimer-box {
+    margin: 1.5rem 0 0;
+    font-size: 0.875rem;
+    color: var(--slate-mid);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+  }
+</style>

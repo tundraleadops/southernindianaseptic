@@ -1,0 +1,447 @@
+---
+import { SERVICE_NAMES } from '../data/services';
+
+interface Props {
+  defaultService?: string;
+}
+
+const { defaultService = SERVICE_NAMES[0] } = Astro.props;
+const scopes = [
+  { value: 'standard-home', label: 'Standard single-family home' },
+  { value: 'older-unmapped', label: 'Older or unmapped tank' },
+  { value: 'wet-yard', label: 'Wet yard or slow drains' },
+  { value: 'new-build', label: 'New build or addition' },
+];
+---
+
+<section class="section" id="estimator">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">2027 Interactive Scope Tool</p>
+      <h2>Check Your Likely Septic Project Scope</h2>
+      <p>
+        Pick a service and property condition to preview the qualitative scope, repair-versus-replacement context, yard disruption notes, and site factors a contractor checks before quoting. No dollar figures or diagnoses are generated here.
+      </p>
+    </div>
+
+    <div class="estimator card" data-estimator>
+      <div class="estimator-controls">
+        <div class="field">
+          <label for="est-service">Service needed</label>
+          <select id="est-service" data-est-service>
+            {SERVICE_NAMES.map((name) => (
+              <option value={name} selected={name === defaultService}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="est-scope">Property scope</label>
+          <select id="est-scope" data-est-scope>
+            {scopes.map((scope) => (
+              <option value={scope.value}>{scope.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="estimator-output" aria-live="polite" data-est-output>
+        <div class="output-header">
+          <span class="badge">2027 Qualitative Preview</span>
+          <h3 data-est-title>Pumping &amp; Inspection for a standard single-family home</h3>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="output-box">
+            <h4>Typical scope overview</h4>
+            <p data-est-summary>
+              Open the tank lid or riser, pump accumulated sludge and scum, inspect both baffles, and note liquid level behavior.
+            </p>
+          </div>
+          <div class="output-box">
+            <h4>Replacement-savings context</h4>
+            <p data-est-savings>
+              Routine pumping and early baffle checks help keep solids out of the drain field, which can protect an existing system from early failure.
+            </p>
+          </div>
+          <div class="output-box">
+            <h4>Yard disruption context</h4>
+            <p data-est-disruption>
+              Minimal if grade-level risers are already installed. Small hand excavation is needed if the lid is buried.
+            </p>
+          </div>
+          <div class="output-box">
+            <h4>Site factors to confirm on site</h4>
+            <p data-est-factors>
+              Tank depth, hose distance from the driveway, ground firmness, lid material, and county records for older installs.
+            </p>
+          </div>
+        </div>
+
+        <div class="estimator-cta">
+          <button type="button" class="btn btn-amber" data-est-apply>
+            Send This Scope to Quote Request
+          </button>
+          <span class="meta-note">
+            Scrolls to the form below, selects the service, and copies this summary into project notes.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ScopeKey = 'standard-home' | 'older-unmapped' | 'wet-yard' | 'new-build';
+
+  interface EstimateDetail {
+    summary: string;
+    savings: string;
+    disruption: string;
+    factors: string;
+  }
+
+  const SCOPE_LABELS: Record<ScopeKey, string> = {
+    'standard-home': 'standard single-family home',
+    'older-unmapped': 'older or unmapped tank',
+    'wet-yard': 'wet yard or slow drains',
+    'new-build': 'new build or addition',
+  };
+
+  const ESTIMATES: Record<string, Record<ScopeKey, EstimateDetail>> = {
+    'Pumping & Inspection': {
+      'standard-home': {
+        summary:
+          'Open the tank lid or riser, pump sludge and scum, inspect inlet and outlet baffles, and record effluent level.',
+        savings:
+          'Catching a worn baffle or clogged outlet filter early helps keep solids from reaching the leach field.',
+        disruption:
+          'Low disruption when risers are at grade. Small localized digging is needed if the lid is buried.',
+        factors:
+          'Tank capacity, lid depth, driveway hose distance, ground firmness, and prior pump history.',
+      },
+      'older-unmapped': {
+        summary:
+          'Locate the tank via county records or careful probing, uncover the access lid safely, pump contents, and inspect older concrete walls.',
+        savings:
+          'Mapping the tank and adding a grade-level riser during service can prevent repeated exploratory digging later.',
+        disruption:
+          'Moderate localized turf disturbance while locating and exposing buried lids or older seam covers.',
+        factors:
+          'Unknown tank depth, fragile concrete lid condition, tree roots, and lack of historical permit drawings.',
+      },
+      'wet-yard': {
+        summary:
+          'Pump the tank to observe inlet flow, outlet pipe height, and whether liquid returns from the drain field after pumping.',
+        savings:
+          'Separating a tank backup or clogged outlet filter from a drain field failure avoids unnecessary field replacement.',
+        disruption:
+          'Pump truck access should stay off soft or saturated ground to avoid rutting above trenches.',
+        factors:
+          'Standing water in the yard, D-box height, recent heavy rain, and downspout discharge locations.',
+      },
+      'new-build': {
+        summary:
+          'Baseline inspection and pumping review for an existing tank being kept or evaluated during a sale, remodel, or addition check.',
+        savings:
+          'Verifying current tank integrity and capacity before building avoids costly rework after permits are pulled.',
+        disruption:
+          'Low to moderate depending on whether lids must be uncovered for full structural viewing.',
+        factors:
+          'Bedroom count rules under 410 IAC 6-8.3, county permit records, and required setbacks from new structures.',
+      },
+    },
+    'Drain Field Repair': {
+      'standard-home': {
+        summary:
+          'Inspect D-box leveling, header pipe connections, and trench flow balance before choosing a targeted repair scope.',
+        savings:
+          'Fixing a tipped D-box, crushed pipe, or roof runoff issue may avoid excavating the entire leach field.',
+        disruption:
+          'Focused trenching around the D-box or affected lateral line instead of tearing up the full yard.',
+        factors:
+          'County repair permit rules, pipe depth, utility locates, and soil moisture at the time of work.',
+      },
+      'older-unmapped': {
+        summary:
+          'Trace outlet pipes from the tank to locate the D-box and finger system layout, then inspect for root entry or settled lines.',
+        savings:
+          'Confirming which lines are still flowing can help determine whether a partial repair is viable.',
+        disruption:
+          'Moderate digging to expose legacy D-boxes, elbows, or header junctions.',
+        factors:
+          'Missing county sketches, mature tree roots, older clay or bituminous pipe, and small lot repair space.',
+      },
+      'wet-yard': {
+        summary:
+          'Evaluate surfacing effluent, indoor slow drains, D-box overflow, and surface water drainage to isolate hydraulic vs. soil failure.',
+        savings:
+          'Adding or correcting surface water diversion or perimeter drains can help only if the underlying soil layer still absorbs effluent.',
+        disruption:
+          'Equipment access needs careful routing to avoid compacting wet soils over active finger lines.',
+        factors:
+          'Soil percolation, dense clay or fragipan layers, seasonal high water table, and county soil evaluation needs.',
+      },
+      'new-build': {
+        summary:
+          'Review whether the existing absorption field can legally serve the planned footprint or bedroom count under county standards.',
+        savings:
+          'Checking setbacks and reserve area early prevents redesigning footings or decks later.',
+        disruption:
+          'Depends on whether construction stays clear of existing trenches and reserve areas.',
+        factors:
+          'Bedroom additions, driveway or outbuilding placement, county reserve field rules, and soil scientist input.',
+      },
+    },
+    'Tank Repair & Replacement': {
+      'standard-home': {
+        summary:
+          'Replace worn baffles, sanitary tees, effluent filters, or cracked lids, and add watertight risers brought to grade.',
+        savings:
+          'Component repairs on a structurally sound tank typically avoid the cost and excavation of a full tank swap.',
+        disruption:
+          'Small hand or mini-excavator opening directly over the tank ports.',
+        factors:
+          'Tank wall soundness, lid seam leaks, watertight riser fit, and outlet pipe pitch.',
+      },
+      'older-unmapped': {
+        summary:
+          'Open and inspect older concrete, block, or metal tanks to check corrosion, spalling, or structural collapse risk.',
+        savings:
+          'Replacing a failing tank before collapse protects both yard safety and the downstream drain field.',
+        disruption:
+          'Full tank excavation and abandonment backfill if the vessel cannot meet watertight rules.',
+        factors:
+          'Tank material (prohibited block or metal vs. concrete), burial depth, county abandonment steps, and truck access.',
+      },
+      'wet-yard': {
+        summary:
+          'Check whether groundwater is infiltrating through cracked walls, unsealed risers, or inlet/outlet pipe boots.',
+        savings:
+          'Stopping groundwater infiltration reduces unnecessary hydraulic load on the leach field.',
+        disruption:
+          'Moderate to high if excavation requires dewatering around a leaking tank or seam.',
+        factors:
+          'Seasonal water table height, joint sealing, sewer line slope, and outlet elevation to the D-box.',
+      },
+      'new-build': {
+        summary:
+          'Verify whether an existing tank meets minimum bedroom-based capacity under Indiana rule 410 IAC 6-8.3 or needs upsizing.',
+        savings:
+          'Planning a compliant tank size alongside other excavation work minimizes repeat equipment mobilization.',
+        disruption:
+          'Full excavation footprint if installing a larger watertight tank and abandoning the old vessel.',
+        factors:
+          'Design daily flow (bedroom count), setbacks from foundation and wells, crane/truck access, and county permit.',
+      },
+    },
+    'New System Installation': {
+      'standard-home': {
+        summary:
+          'Full replacement of tank and absorption field following an updated soil report and county health department permit.',
+        savings:
+          'Matching the system layout to the real soil profile helps avoid repeat failures on difficult lots.',
+        disruption:
+          'Full excavation across the approved tank and trench or mound footprint plus rough grading.',
+        factors:
+          'Soil scientist report, gravity vs. chamber vs. mound design, county inspections, and yard restoration.',
+      },
+      'older-unmapped': {
+        summary:
+          'Assess the parcel for an approved replacement area, abandon obsolete tanks properly, and design a code-compliant system.',
+        savings:
+          'Verifying municipal sewer availability and reserve lot space upfront avoids wasted design steps.',
+        disruption:
+          'Substantial site work covering both old tank abandonment and new trench installation.',
+        factors:
+          'Small lot setbacks, well distances, slope, tree clearing, and county health department records.',
+      },
+      'wet-yard': {
+        summary:
+          'Use an on-site soil evaluation to specify shallow trenches, pressure distribution, mound design, or perimeter drains.',
+        savings:
+          'Designing above restrictive clay, bedrock, or fragipan layers prevents repeating a failed gravity field.',
+        disruption:
+          'Larger work footprint if imported sand fill, pump chambers, or interceptor drains are required.',
+        factors:
+          'Seasonal high water table, soil mottling, fragipan or glacial till depth, and outlet drainage path.',
+      },
+      'new-build': {
+        summary:
+          'Coordinate soil testing, floor plan bedroom count, site staking, permitting, and installation around home construction.',
+        savings:
+          'Staking and protecting the absorption area before framing keeps heavy builder trucks from compacting treatment soil.',
+        disruption:
+          'Planned as part of site development alongside utility trenches, well placement, and final grading.',
+        factors:
+          'Bedroom count, municipal sewer distance, Indiana 811 locates, well setbacks, and county inspection timing.',
+      },
+    },
+  };
+
+  const setupEstimator = () => {
+    const root = document.querySelector<HTMLElement>('[data-estimator]');
+    if (!root) return;
+
+    const serviceSelect = root.querySelector<HTMLSelectElement>('[data-est-service]');
+    const scopeSelect = root.querySelector<HTMLSelectElement>('[data-est-scope]');
+    const titleEl = root.querySelector<HTMLElement>('[data-est-title]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-est-summary]');
+    const savingsEl = root.querySelector<HTMLElement>('[data-est-savings]');
+    const disruptionEl = root.querySelector<HTMLElement>('[data-est-disruption]');
+    const factorsEl = root.querySelector<HTMLElement>('[data-est-factors]');
+    const applyBtn = root.querySelector<HTMLButtonElement>('[data-est-apply]');
+
+    if (
+      !serviceSelect ||
+      !scopeSelect ||
+      !titleEl ||
+      !summaryEl ||
+      !savingsEl ||
+      !disruptionEl ||
+      !factorsEl ||
+      !applyBtn
+    ) {
+      return;
+    }
+
+    const render = () => {
+      const service = serviceSelect.value;
+      const scope = scopeSelect.value as ScopeKey;
+      const detail = ESTIMATES[service]?.[scope];
+      if (!detail) return;
+
+      titleEl.textContent = `${service} for a ${SCOPE_LABELS[scope]}`;
+      summaryEl.textContent = detail.summary;
+      savingsEl.textContent = detail.savings;
+      disruptionEl.textContent = detail.disruption;
+      factorsEl.textContent = detail.factors;
+    };
+
+    serviceSelect.addEventListener('change', render);
+    scopeSelect.addEventListener('change', render);
+
+    applyBtn.addEventListener('click', () => {
+      const service = serviceSelect.value;
+      const scope = scopeSelect.value as ScopeKey;
+      const scopeLabel = SCOPE_LABELS[scope];
+      const detail = ESTIMATES[service]?.[scope];
+
+      const quoteForm = document.querySelector<HTMLElement>('#quote-form');
+      const formService = document.querySelector<HTMLSelectElement>('#quote-service');
+      const formNotes = document.querySelector<HTMLTextAreaElement>('#quote-notes');
+
+      if (formService) {
+        formService.value = service;
+      }
+
+      if (formNotes && detail) {
+        const summaryLine = `2027 scope preview: ${service} (${scopeLabel}). Factors to check: ${detail.factors}`;
+        formNotes.value = formNotes.value.trim()
+          ? `${formNotes.value.trim()}\n\n${summaryLine}`
+          : summaryLine;
+      }
+
+      if (quoteForm) {
+        quoteForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const firstInput = document.querySelector<HTMLInputElement>('#quote-name');
+        if (firstInput) {
+          window.setTimeout(() => firstInput.focus({ preventScroll: true }), 450);
+        }
+      }
+    });
+
+    render();
+  };
+
+  setupEstimator();
+</script>
+
+<style>
+  .estimator {
+    display: grid;
+    gap: 1.5rem;
+    border-top: 4px solid var(--amber);
+  }
+
+  .estimator-controls {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .estimator-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--navy);
+  }
+
+  .field select {
+    min-height: var(--tap-min);
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--navy);
+    background: var(--surface);
+    border: 1.5px solid var(--slate-muted);
+    border-radius: var(--radius-sm);
+  }
+
+  .estimator-output {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.15rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .output-header {
+    display: grid;
+    gap: 0.45rem;
+    justify-items: start;
+  }
+
+  .output-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .output-box {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1rem;
+  }
+
+  .output-box h4 {
+    font-size: 0.9rem;
+    color: var(--amber-dark);
+    margin-bottom: 0.3rem;
+  }
+
+  .output-box p {
+    margin: 0;
+    font-size: 0.925rem;
+    color: var(--slate-mid);
+  }
+
+  .estimator-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+</style>

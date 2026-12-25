@@ -1,0 +1,121 @@
+---
+import { isContractorVerified } from '../config/site';
+
+const verified = isContractorVerified();
+const items = [
+  {
+    label: 'Local Southern Indiana coverage',
+    icon: 'pin',
+  },
+  {
+    label: 'On-site evaluation before any final quote',
+    icon: 'check',
+  },
+  {
+    label: 'No obligation to hire',
+    icon: 'shield',
+  },
+  {
+    label: 'One request form for all four services',
+    icon: 'form',
+  },
+  ...(verified ? [{ label: 'Insured contractor', icon: 'verified' }] : []),
+];
+---
+
+<section class="trust-strip" aria-label="Service overview">
+  <div class="container">
+    <ul class={`trust-list ${verified ? 'trust-list--five' : ''}`}>
+      {items.map((item) => (
+        <li class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            {item.icon === 'pin' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z" stroke="currentColor" stroke-width="2" />
+                <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2" />
+              </svg>
+            )}
+            {item.icon === 'check' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M9 12.5 11 14.5 15.5 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2" />
+              </svg>
+            )}
+            {item.icon === 'shield' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3 5 6v6c0 4.6 3.1 7.9 7 9 3.9-1.1 7-4.4 7-9V6l-7-3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              </svg>
+            )}
+            {item.icon === 'form' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M7 8h10M7 12h10M7 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <rect x="4" y="3" width="16" height="18" rx="2.5" stroke="currentColor" stroke-width="2" />
+              </svg>
+            )}
+            {item.icon === 'verified' && (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path d="M8.5 12.5 11 15l4.8-5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            )}
+          </span>
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .trust-strip {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    padding-block: 1rem;
+  }
+
+  .trust-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .trust-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .trust-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .trust-list--five {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .trust-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+    font-size: 0.925rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .trust-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 0.45rem;
+    background: var(--navy);
+    color: #fbbf24;
+    flex-shrink: 0;
+  }
+</style>

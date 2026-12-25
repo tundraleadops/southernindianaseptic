@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DISCLOSURE_TEXT, siteConfig } from '../config/site';
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Privacy Policy', url: '/privacy' },
+];
+---
+
+<BaseLayout
+  title="Privacy Policy | Southern Indiana Septic"
+  description="How Southern Indiana Septic handles information submitted through the quote request form."
+  canonicalPath="/privacy"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="hero">
+    <div class="container stack-sm">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Privacy Policy</li>
+        </ol>
+      </nav>
+      <h1>Privacy Policy</h1>
+      <p>Last reviewed: {siteConfig.lastReviewed}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose stack-md">
+      <p class="disclosure-box">{DISCLOSURE_TEXT}</p>
+
+      <h2>Information You Submit</h2>
+      <p>
+        When online requests are active and you submit the quote form, we collect the information you enter: name, phone number, optional email address, city or area, requested service, project notes, and consent confirmation. Basic request context such as the page URL and campaign parameters (UTM tags) may also be included with the submission.
+      </p>
+
+      <h2>How Form Delivery Works</h2>
+      <p>
+        Form submissions are transmitted through Web3Forms to deliver your request for follow-up. We do not sell your personal details to broad marketing lists. Your request details are intended only for the independent septic contractor handling your inquiry.
+      </p>
+
+      <h2>Your Choices</h2>
+      <p>
+        Submitting the quote form is optional and creates no obligation to hire any contractor. If you prefer not to submit information online, you may contact a local septic contractor directly or check your county health department installer roster.
+      </p>
+
+      <h2>Draft Legal Notice</h2>
+      <p class="meta-note">
+        This privacy policy is a plain-language operational draft prepared prior to live lead routing and should be reviewed by legal counsel before enabling paid advertising or live partner routing.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

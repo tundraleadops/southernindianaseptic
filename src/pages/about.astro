@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { DISCLOSURE_TEXT, siteConfig } from '../config/site';
+import { getCollection } from 'astro:content';
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'About', url: '/about' },
+];
+---
+
+<BaseLayout
+  title="About | Southern Indiana Septic"
+  description="Learn how Southern Indiana Septic operates as an independent referral service connecting homeowners with local septic contractors."
+  canonicalPath="/about"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="hero">
+    <div class="container stack-md">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">About</li>
+        </ol>
+      </nav>
+      <p class="eyebrow">How This Site Works</p>
+      <h1>About {siteConfig.brandName}</h1>
+      <p>
+        An independent online referral service built to help Southern Indiana homeowners understand county septic rules and connect with local contractors.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose stack-md">
+      <h2>Independent Referral Model</h2>
+      <p>
+        {siteConfig.brandName} does not pump tanks, repair drain fields, excavate yards, or install septic systems. Every on-site evaluation, permit filing, quote, and job is handled directly by an independent local septic contractor.
+      </p>
+      <p class="disclosure-box">{DISCLOSURE_TEXT}</p>
+
+      <h2>What This Site Covers</h2>
+      <p>
+        Septic work in Indiana is governed by state rule 410 IAC 6-8.3 and enforced locally by county health departments. Our Phase 1 guides focus on practical local facts backed by official sources:
+      </p>
+      <ul>
+        {cities.map((city) => (
+          <li>
+            <a href={`/cities/${city.data.slug}`}>
+              {city.data.cityName}, IN ({city.data.countyName})
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Why We Do Not Post Fixed Prices or Fake Claims</h2>
+      <p>
+        No two septic properties are identical. Tank depth, riser access, older concrete tank condition, soil percolation, water table height, and county permit rules all affect scope and cost. Rather than inventing prices, turnaround promises, reviews, or office addresses, we outline the real steps and cost drivers so homeowners can ask better questions during an on-site evaluation.
+      </p>
+      <p class="meta-note">Content last reviewed: {siteConfig.lastReviewed}.</p>
+    </div>
+  </section>
+
+  <QuoteForm />
+</BaseLayout>

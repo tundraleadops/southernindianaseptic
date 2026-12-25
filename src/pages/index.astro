@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TrustStrip from '../components/TrustStrip.astro';
+import PricingGuide from '../components/PricingGuide.astro';
+import CostEstimator from '../components/CostEstimator.astro';
+import Diagrams from '../components/Diagrams.astro';
+import EmergencyNotice from '../components/EmergencyNotice.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { SERVICES } from '../data/services';
+
+const cities = (await getCollection('cities')).sort((a, b) =>
+  a.data.cityName.localeCompare(b.data.cityName)
+);
+
+const homeFaqs = [
+  {
+    question: 'Does Southern Indiana Septic pump tanks or dig drain fields directly?',
+    answer:
+      'No. Southern Indiana Septic is an independent referral service. It connects homeowners with local septic service and installation contractors who perform the on-site evaluation and work.',
+  },
+  {
+    question: 'Why are there no fixed prices listed on this website?',
+    answer:
+      'Septic scope varies by tank size, riser depth, soil percolation, water table depth, yard access, and county permits. A contractor can give a final quote only after evaluating the property on site.',
+  },
+  {
+    question: 'Which Southern Indiana towns have dedicated pages right now?',
+    answer:
+      'Phase 1 pages cover Columbus (Bartholomew County), Franklin (Johnson County), and Martinsville (Morgan County). Each city page links to its county health department, municipal sewer utility, and soil reference.',
+  },
+  {
+    question: 'Who sets residential septic tank size rules in Indiana?',
+    answer:
+      'The Indiana Department of Health administers residential on-site sewage system rules under 410 IAC 6-8.3. County health departments enforce those rules locally, issue permits, and inspect approved installations and repairs.',
+  },
+];
+---
+
+<BaseLayout
+  title="Southern Indiana Septic | Local Septic Service Quotes & County Guides"
+  description="Independent referral service connecting Southern Indiana homeowners in Columbus, Franklin, and Martinsville with local septic contractors for pumping, drain field repair, tank work, and installation."
+  canonicalPath="/"
+  faqs={homeFaqs}
+  serviceSchema={{
+    name: 'Southern Indiana Septic Referral & Quote Matching',
+    description:
+      'Connect homeowners with independent Southern Indiana contractors for Pumping & Inspection, Drain Field Repair, Tank Repair & Replacement, and New System Installation.',
+    url: 'https://southernindianaseptic.com/',
+    areaServed: ['Columbus, IN', 'Franklin, IN', 'Martinsville, IN', 'Southern Indiana'],
+  }}
+>
+  <section class="hero">
+    <div class="container hero-grid has-aside">
+      <div class="stack-md">
+        <p class="eyebrow">Independent Southern Indiana Referral Service</p>
+        <h1>Connect With Local Septic Contractors Across Southern Indiana</h1>
+        <p>
+          Compare county permit steps, learn how tanks and leach fields behave in local soils, and send one quote request for pumping, repair, or a new system. We do not perform septic work ourselves.
+        </p>
+        <div class="btn-row">
+          <a href="#quote-form" class="btn btn-amber">Request a Quote</a>
+          <a href="#service-areas" class="btn btn-outline-light">Browse Service Areas</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h2>Phase 1 Cities Covered</h2>
+        <ul>
+          {cities.map((city) => (
+            <li>
+              <a href={`/cities/${city.data.slug}`} style="color: #fde68a;">
+                {city.data.cityName}, IN
+              </a>{' '}
+              ({city.data.countyName})
+            </li>
+          ))}
+        </ul>
+        <p style="margin-top: 0.75rem; font-size: 0.85rem; color: #cbd5e1;">
+          State baseline: Indiana Department of Health Rule 410 IAC 6-8.3. County health departments issue permits locally.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <TrustStrip />
+
+  <section class="section">
+    <div class="container stack-md">
+      <EmergencyNotice />
+      <div class="section-header" style="margin-top: 1rem;">
+        <p class="eyebrow">Four Core Services</p>
+        <h2>What Homeowners Request Quotes For</h2>
+        <p>We use the same four service categories across every guide, estimator option, and quote request form.</p>
+      </div>
+      <div class="grid grid-2">
+        {SERVICES.map((service) => (
+          <article class="card stack-sm">
+            <h3><a href={service.href}>{service.name}</a></h3>
+            <p>{service.shortDesc}</p>
+            <a href={service.href} class="btn btn-outline-dark" style="justify-self: start;">
+              Explore {service.name}
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="service-areas">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Local County Guides</p>
+        <h2>Southern Indiana Service Areas</h2>
+        <p>
+          Every city page covers real highway access, its county health department, municipal sewer versus septic boundaries, and soil notes cited in official sources.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        {cities.map((city) => (
+          <article class="card stack-sm">
+            <span class="badge badge-slate">{city.data.countyName}</span>
+            <h3>
+              <a href={`/cities/${city.data.slug}`}>{city.data.cityName}, IN</a>
+            </h3>
+            <p>{city.data.intro}</p>
+            <p class="meta-note">
+              Frost depth ref: {city.data.frostDepthInches} in. ({city.data.frostCodeRef})
+            </p>
+            <a href={`/cities/${city.data.slug}`} class="btn btn-navy" style="justify-self: start;">
+              View {city.data.cityName} Guide
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Homeowner Diagrams</p>
+        <h2>How Septic Tanks, D-Boxes &amp; Local Soils Work</h2>
+        <p>
+          Four clear diagrams built to stay readable on any phone screen, covering tank layers, leach field flow, risers and baffles, and soil or frost limits.
+        </p>
+      </div>
+      <Diagrams variant="all" />
+    </div>
+  </section>
+
+  <PricingGuide compact={false} heading="2027 Scope & Savings Guide" />
+
+  <CostEstimator />
+
+  <section class="section section-alt">
+    <div class="container stack-lg">
+      <div class="section-header">
+        <p class="eyebrow">Common Questions</p>
+        <h2>Southern Indiana Septic Referral FAQs</h2>
+      </div>
+      <div class="faq-list">
+        {homeFaqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p>{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <QuoteForm />
+</BaseLayout>
